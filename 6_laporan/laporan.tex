@@ -1,0 +1,411 @@
+% Penanggung jawab: Kamal Zaky Adinata (5025241153)
+\documentclass[11pt,a4paper]{article}
+% ---------- Packages ----------
+\usepackage[a4paper,top=2cm,bottom=1.9cm,left=2.3cm,right=2cm]{geometry}
+\usepackage[indonesian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx,booktabs,tabularx,float,caption,enumitem,xcolor,array,listings,tikz,needspace}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec,fancyhdr}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\titleformat{\section}{\normalsize\bfseries\MakeUppercase}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{6pt}{1pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize Laporan Final Project --- Kelompok 8}
+\fancyhead[R]{\footnotesize RSBP (E) --- Teknik Informatika ITS}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
+  frame=single,rulecolor=\color{black!30},aboveskip=3pt,belowskip=3pt,xleftmargin=4pt,xrightmargin=4pt}
+\newcommand{\kd}[1]{\texttt{\small #1}}          % inline code
+\newcommand{\pj}[1]{\hfill{\small\normalfont\itshape Penanggung jawab: #1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\sloppy
+% ======================= Cover =======================
+\begin{titlepage}
+\thispagestyle{empty}\centering
+{\large\bfseries LAPORAN FINAL PROJECT}\\[6pt]
+{\Large\bfseries SISTEM TRANSIT UMUM MULTIMODA SURABAYA}\\[10pt]
+{\large Perbandingan Model Rule-based (SWI-Prolog)\\ dan Knowledge Graph (Neo4j + Cypher)}\\[22pt]
+Mata Kuliah\\{\large\bfseries Rekayasa Sistem Berbasis Pengetahuan (E)}\\[10pt]
+Dosen Pengampu\\{\large\bfseries Nurul Fajrin Ariyani, S.Kom., M.Sc.}\\[30pt]
+\includegraphics[width=4.2cm]{logo-its.png}\\[30pt]
+Disusun oleh:\\[2pt]{\bfseries Kelompok 8}\\[6pt]
+\begin{tabular}{lll}
+1. & Kamal Zaky Adinata & 5025241153 \\
+2. & Frenaldy Bestabba Hasugian & 5025241156 \\
+3. & Riyannizaar Dwi Amarullah & 5025241121 \\
+4. & Ahsin Khuluqil Karim & 5025241063 \\
+\end{tabular}
+\vfill
+{\bfseries DEPARTEMEN TEKNIK INFORMATIKA\\ FAKULTAS TEKNOLOGI ELEKTRO DAN INFORMATIKA CERDAS\\
+INSTITUT TEKNOLOGI SEPULUH NOPEMBER\\ SURABAYA\\ 2026}
+\end{titlepage}
+
+% ======================= 1 =======================
+\section{Deskripsi Domain}
+Seorang penumpang di Terminal Bratang ingin sampai di Stasiun Wonokromo. Ia bisa naik bus feeder
+ke Stasiun Gubeng lalu melanjutkan dengan kereta, atau berganti feeder di jalan. Pilihan terbaik
+bergantung pada jadwal, jalur jalan kaki, akses kursi roda, dan aturan tarif. Pengetahuan semacam
+itulah yang dimodelkan di sini, dengan layanan \textbf{WiraWiri Suroboyo} (feeder),
+\textbf{Suroboyo Bus}, dan \textbf{Commuter Line} pada simpul Bratang--Gubeng--Wonokromo.
+Pelacakan langsung, pemesanan tiket, dan seluruh jaringan Surabaya berada di luar lingkup.
+
+\textbf{Sumber pengetahuan.} Urutan halte diambil dari detikJatim (November 2025), jam kereta dari
+GAPEKA 2026, integrasi tarif dari Pemkot Surabaya, dan waktu tempuh FD07 dari Jurnal Mitrans Unesa
+(April 2026). Setiap individual diberi label asal: \emph{sumber}, \emph{turunan} (dihitung,
+misalnya jam bus di tiap halte), atau \emph{simulasi} (dibuat untuk pengujian, misalnya penutupan
+lift). Daftar lengkap beserta tautannya ada di \kd{2\_data/sumber.md}.
+
+\begin{table}[!htb]\centering\small
+\caption{Competency questions (CQ) dan anggota yang bertanggung jawab. CQ9 ditambahkan setelah proposal.}\label{tab:cq}
+\begin{tabularx}{\textwidth}{@{}l L{2.3cm} Y L{1.7cm}@{}}
+\toprule \textbf{CQ} & \textbf{Jenis} & \textbf{Pertanyaan} & \textbf{Pemilik} \\ \midrule
+1 & Fakta & Apa urutan halte FD07 Bratang--Pasar Turi dan di mana bisa pindah ke kereta? & Kamal \\
+2 & Fakta & Apa nomor, jam berangkat, dan jam tiba Supas untuk Gubeng--Wonokromo? & Frenaldy \\
+3 & Inferensi & Perjalanan mana yang termasuk PerjalananFeeder, dan lewat hierarki apa? & Riyannizaar \\
+4 & Inferensi & Stasiun mana yang terjangkau dari Gubeng lewat satu atau lebih segmen rel? & Kamal \\
+5 & Inferensi & Dari Bratang pukul 07.00, rute mana paling awal tiba di Stasiun Wonokromo dengan maksimal satu kali ganti kendaraan? & Frenaldy \\
+6 & Inferensi, pengecualian & Bagaimana hasil CQ5 bagi pengguna kursi roda jika lift Gubeng ditutup? & Ahsin \\
+7 & Inferensi, pengecualian & Apakah tiket feeder masih berlaku di Suroboyo Bus pada menit ke-90 dan ke-130? Di Commuter Line? & Riyannizaar \\
+8 & Informasi tidak lengkap & Unsur mana pada kandidat CQ5 yang status aksesnya belum tercatat? & Ahsin \\
+9 & Inferensi & Rute CQ5 mana yang termurah, dan aturan tarif apa yang berlaku? & Riyannizaar, Frenaldy \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ======================= 2 =======================
+\section{Rancangan Kedua Model}
+\subsection{Konsep bersama \pj{Kamal Zaky Adinata}}
+Kedua model memakai nama konsep, relasi, dan individual yang sama agar hasilnya bisa dibandingkan
+langsung. Gambar~\ref{fig:konsep} memperlihatkan bagian intinya.
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[font=\footnotesize,
+  k/.style={draw,fill=blue!8,rounded corners=1pt,minimum height=5mm,inner xsep=4pt},
+  i/.style={draw,fill=orange!15,ellipse,inner sep=1.5pt},
+  g/.style={i,fill=red!15},
+  a/.style={-{Stealth[length=1.6mm]}}, isa/.style={a,blue!60!black}, ins/.style={a,dashed,gray},
+  t/.style={font=\scriptsize\ttfamily,fill=white,inner sep=1pt}]
+% classes
+\node[k] (lay) at (2,4.5) {Layanan \scriptsize\{integrasi: tidak\}};
+\node[k] (jal) at (0,3.45) {AngkutanJalan \scriptsize\{integrasi: ya\}};
+\node[k] (rel) at (4.6,3.45) {AngkutanRel};
+\node[k] (bus) at (-1.6,2.4) {BusKota \scriptsize\{akses: ya\}};
+\node[k] (fee) at (1.4,2.4) {Feeder};
+\node[k] (kl)  at (4.6,2.4) {KeretaLokal};
+\node[k] (ru)  at (9.4,4.5) {Rute};
+\node[k] (raj) at (8.2,3.45) {RuteAngkutanJalan};
+\node[k] (rkl) at (11.6,3.45) {RuteKeretaLokal};
+\node[k] (rf)  at (8.2,2.4) {RuteFeeder};
+\foreach \x/\y in {jal/lay,rel/lay,bus/jal,fee/jal,kl/rel,raj/ru,rkl/ru,rf/raj} \draw[isa] (\x) -- (\y);
+% individuals
+\node[i] (ww) at (1.4,1.1) {WiraWiri Suroboyo};
+\node[i] (fd) at (8.2,1.1) {FD07};
+\node[i] (p)  at (11.6,1.1) {FD07-0700};
+\node[i] (h)  at (9.9,-0.4) {Halte St.\ Gubeng Baru};
+\node[i] (j)  at (4.9,-0.4) {Jalur Lift Gubeng};
+\node[i] (s)  at (0.4,-0.4) {St.\ Surabaya Gubeng};
+\node[i] (w)  at (0.4,-1.7) {St.\ Wonokromo};
+\node[g] (l)  at (6.4,-1.7) {Lift Gubeng Ditutup};
+\draw[ins] (ww) -- (fee); \draw[ins] (fd) -- (rf);
+\draw[a] (ww) -- node[t] {MENGOPERASIKAN} (fd);
+\draw[a] (p) -- node[t] {MENGIKUTI} (fd);
+\draw[a] (fd) -- node[t,left] {MELAYANI} (h);
+\draw[a] (p) -- node[t,right] {BERHENTI\_DI} (h);
+\draw[a,<->] (h) -- node[t,above] {TRANSFER\_KE} (j);
+\draw[a,<->] (j) -- node[t,above] {TRANSFER\_KE} (s);
+\draw[a,<->] (s) -- node[t] {SEGMEN\_KE} (w);
+\draw[a] (j) -- node[t] {TERDAMPAK\_GANGGUAN} (l);
+\end{tikzpicture}
+\caption{Potongan model konseptual. Kotak = kelas, oval = individual, panah biru = \kd{IS\_A},
+garis putus-putus = \kd{INSTANCE\_OF}.}\label{fig:konsep}
+\end{figure}
+
+\needspace{5\baselineskip}
+Tiga keputusan rancangan yang paling berpengaruh:
+\begin{itemize}
+\item \textbf{Jalur transfer adalah objek, bukan garis penghubung.} Gangguan dan status akses harus
+  bisa menunjuk ke jalur itu. Di Neo4j, relasi tidak dapat menjadi tujuan relasi lain.
+\item \textbf{Nilai default ditaruh di kelas.} \kd{Layanan} tidak terintegrasi; \kd{AngkutanJalan}
+  menjadi pengecualian. Nilai dari kelas terdekat yang dipakai.
+\item \textbf{Yang tidak diketahui tidak ditulis.} Tidak ada \kd{akses = 'tidak diketahui'}.
+  Ketiadaan datanya yang dibaca sebagai ``belum tercatat''.
+\end{itemize}
+
+\subsection{Model rule-based \pj{Frenaldy Bestabba Hasugian}}
+Pengetahuan dibagi ke empat modul per irisan domain (\kd{layanan\_tarif.pl}, \kd{topologi.pl},
+\kd{jadwal.pl}, \kd{aksesibilitas.pl}). Setiap modul memuat fakta dan aturannya, lalu semuanya dimuat
+oleh \kd{transit.pl}. Rekursi
+dipakai antara lain untuk menelusuri kelas induk (\kd{leluhur/2}), keterjangkauan rel (\kd{jarak/3}),
+dan pencarian rute (\kd{rute\_ke/6}). Inti pencarian rute:
+\begin{lstlisting}
+rute_ke(Dari, Tujuan, Jam, N, Tiba, [naik(P, Dari, Turun, Brk, Tb) | Sisa]) :-
+    N >= 0, berhenti(P, Dari, U1, _, Brk), Brk >= Jam,      % bus/kereta setelah Jam
+    berhenti(P, Turun, U2, Tb, _), U2 > U1,                 % turun di halte berikutnya
+    lanjut(Turun, Tujuan, Tb, N, P, Tiba, Sisa).            % sampai, jalan kaki, atau rute_ke lagi
+\end{lstlisting}
+Waktu tiba \kd{Tb} diteruskan ke langkah berikutnya, dan \kd{N} berkurang setiap kali ganti
+kendaraan. \emph{Negation as failure} (\kd{\textbackslash+}) dipakai pada \kd{nilai\_kelas/3}:
+nilai induk hanya diwarisi bila kelas itu sendiri tidak punya nilai.
+
+\subsection{Model knowledge graph \pj{Riyannizaar Dwi Amarullah}}
+Setiap konsep menjadi node \kd{:Class} dan setiap individu menjadi node \kd{:Individual}, sesuai
+materi TM-09 (Tabel~\ref{tab:peta}). Nama dijaga unik oleh constraint. Jam disimpan pada relasi
+\kd{BERHENTI\_DI \{urutan, tiba, berangkat\}} karena nilainya milik pasangan perjalanan dan halte.
+Graf dimuat oleh lima skrip berurutan: skema bersama \kd{00\_schema} lalu satu skrip per modul sampai
+\kd{04\_aksesibilitas}. Urutannya penting, karena skrip yang lebih akhir mencari node buatan skrip
+sebelumnya. Semua data dimuat dengan \kd{MERGE}; kelima skrip dijalankan dua kali dan jumlahnya tetap. Contoh inferensi
+``kelas terdekat menang'' untuk CQ7:
+\begin{lstlisting}
+MATCH path = (:Individual {name: 'Suroboyo Bus'})-[:INSTANCE_OF]->(:Class)-[:IS_A*0..]->(c:Class)
+WHERE c.integrasi IS NOT NULL
+RETURN c.name, c.integrasi ORDER BY length(path) LIMIT 1     // AngkutanJalan, ya
+\end{lstlisting}
+
+\begin{table}[!htb]\centering\small
+\caption{Pemetaan konsep ke kedua model dan cakupan minimum.}\label{tab:peta}
+\begin{tabularx}{\textwidth}{@{}L{3.2cm} Y Y@{}}
+\toprule \textbf{Unsur} & \textbf{SWI-Prolog} & \textbf{Neo4j} \\ \midrule
+Subkelas & \kd{subkelas('Feeder','AngkutanJalan')} & \kd{(:Class)-[:IS\_A]->(:Class)} \\
+Inheritance & \kd{leluhur/2} rekursif & \kd{[:IS\_A*0..]} \\
+Default, pengecualian & \kd{nilai\_kelas/3} dengan \kd{\textbackslash+} & urutkan \kd{length(path)}, ambil yang pertama \\
+Relasi transitif & \kd{jarak/3} dengan \emph{tabling} & \kd{[:SEGMEN\_KE*1..]} \\
+Data kosong & tidak ada fakta & tidak ada property (\kd{null}) \\ \midrule
+Cakupan tercapai & 104 fakta, 61 aturan, 5 predikat rekursif, 2 aturan dengan \kd{\textbackslash+} &
+  21 kelas, 134 individual, 576 relasi dari 11 tipe, 9 query CQ \\
+Cakupan minimum & 20 fakta, 8 aturan, 1 rekursif, 1 \kd{\textbackslash+} & 30 individual, 6 tipe relasi, 6 query \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ======================= 3 =======================
+\section{Hasil Competency Questions}
+Kedua model menjawab kesembilan CQ dengan \textbf{hasil yang sama}. Ini diperiksa otomatis oleh
+\kd{5\_uji/uji.sh}, yang membandingkan keluaran keduanya baris demi baris. Yang berbeda adalah cara
+menjawabnya (Tabel~\ref{tab:matriks}). Tabel~\ref{tab:rute} merinci hasil skenario utama, dan
+Gambar~\ref{fig:cq6} serta \ref{fig:cq4} menunjukkan contoh keluaran di Neo4j Browser.
+
+\begin{table}[!htb]\centering\footnotesize
+\caption{Matriks CQ $\times$ model. Query lengkap: \kd{3\_prolog/query/} dan \kd{4\_neo4j/query/},
+pada file bernama nomor CQ-nya, misalnya \kd{cq1\_cq4}.}\label{tab:matriks}
+\begin{tabularx}{\textwidth}{@{}l L{3.15cm} L{3.5cm} Y@{}}
+\toprule \textbf{CQ} & \textbf{SWI-Prolog} & \textbf{Neo4j + Cypher} & \textbf{Hasil dan catatan} \\ \midrule
+1 & Penuh: \kd{melayani/3}, \kd{jalur/4} & Penuh: \kd{MELAYANI}, \kd{OPTIONAL MATCH} &
+  56 halte. Pindah ke kereta di Gubeng Baru (urutan 23) dan Pasar Turi (55). \\
+2 & Penuh: \kd{berhenti/5} & Penuh: dua pola \kd{BERHENTI\_DI} &
+  KA 477 (08.38--08.45), KA 479 (13.15--13.22), KA 481 (18.51--18.58). KA 475 tidak muncul karena melintas tanpa berhenti di Wonokromo. \\
+3 & Penuh: \kd{termasuk/2} rekursif & Penuh: \kd{IS\_A*0..} &
+  10 perjalanan, lewat RuteFeeder $>$ RuteAngkutanJalan. Tidak satu pun ditulis langsung sebagai PerjalananFeeder. \\
+4 & Penuh: rekursi dengan tabling & Penuh: \kd{SEGMEN\_KE*1..} &
+  14 stasiun, terjauh Probolinggo (9 segmen). Cara menangani siklus berbeda (bagian 4.1). \\
+5 & Penuh: \kd{rute\_ke/6} rekursif & Penuh untuk batas satu kali; pola tetap &
+  FD11 $>$ FD03 tiba 07.26. Mengubah batas perpindahan berbeda biayanya (bagian 4.2). \\
+6 & Penuh: \kd{status\_rute/3} & Penuh: \kd{CASE}, pengecualian lebih dulu &
+  Empat rute lewat Gubeng gugur. FD11 $>$ FD03 tersisa, tetapi aksesnya belum tercatat. \\
+7 & Penuh: \kd{nilai\_kelas/3} & Penuh: kelas terdekat dari \kd{IS\_A*0..} &
+  Menit 90 ya, 120 ya, 130 tidak, Commuter Line tidak. \\
+8 & Penuh, asalkan status tiga nilai & Penuh, asalkan \kd{null} diperiksa &
+  14 unsur. Negasi naif memberi jawaban salah yang berbeda di tiap model (bagian 4.3). \\
+9 & Penuh: \kd{biaya/3} rekursif & Penuh: \kd{CASE} dan \kd{reduce} &
+  FD11 $>$ FD03 Rp5.000. Jenggala dijawab ``tarif belum tercatat''. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htb]\centering\small
+\caption{CQ5, CQ6, dan CQ9 untuk rute Terminal Bratang--Stasiun Wonokromo, berangkat 07.00 (menit).}\label{tab:rute}
+\begin{tabular}{@{}lccccccl@{}}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{CQ5: waktu}} & \multicolumn{2}{c}{\textbf{CQ6: kursi roda}} & \\
+\textbf{Rute} & \textbf{Tiba} & \textbf{Total} & \textbf{Jalan} & \textbf{Tunggu} & \textbf{15 Des} & \textbf{16 Des} & \textbf{CQ9: biaya} \\ \midrule
+FD11 $>$ FD03 & 07.26 & 26 & 5 & 2 & belum tercatat & belum tercatat & Rp5.000 \\
+FD07 $>$ Dhoho (KA 437) & 07.58 & 58 & 5 & 24 & belum tercatat & tidak & Rp15.000 \\
+FD07 $>$ Penataran (KA 455) & 08.23 & 83 & 5 & 49 & belum tercatat & tidak & Rp15.000 \\
+FD07 $>$ Supas (KA 477) & 08.45 & 105 & 5 & 71 & belum tercatat & tidak & Rp11.000 \\
+FD07 $>$ Jenggala (KA 499) & 09.15 & 135 & 5 & 101 & belum tercatat & tidak & belum tercatat \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Arti hasilnya.} Pada skenario ini, berganti feeder lebih cepat daripada feeder lalu
+kereta, karena penumpang kereta menunggu sedikitnya 24 menit. Cara ini juga lebih murah, karena tiket
+feeder pertama masih berlaku di feeder kedua. Penutupan lift
+menggugurkan semua rute kereta, tetapi \emph{tidak mengubah rute tercepat}. Bagi pengguna kursi
+roda, belum ada satu rute pun yang aksesnya dapat dipastikan.
+
+Jam bus dihitung kelompok, bukan jadwal resmi, sehingga kesimpulan itu kami uji ulang. Waktu tempuh
+FD07 antara 45 dan 60 menit memberi jam tiba 07.26--07.36, tetap lebih awal dari kereta (07.58).
+Jeda pindah 2 sampai 15 menit dengan keberangkatan 07.00 dan 07.15 juga tidak mengubah pemenang,
+tetapi selisih terkecilnya tinggal 2 menit.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=0.66\textwidth]{../4_neo4j/screenshots/cq6.png}
+\caption{CQ6 di Neo4j Browser (Ahsin). Baris 15 Desember adalah keadaan sebelum lift ditutup.}\label{fig:cq6}
+\end{figure}
+\begin{figure}[!htb]\centering
+\includegraphics[width=0.66\textwidth]{../4_neo4j/screenshots/cq4.png}
+\caption{CQ4 di Neo4j Browser (Kamal). Tangkapan layar CQ1--CQ9 ada di \kd{4\_neo4j/screenshots/}.}\label{fig:cq4}
+\end{figure}
+
+% ======================= 4 =======================
+\section{Analisis Perbandingan}
+Pertanyaan inti pasangan C: \emph{bagaimana inferensi lewat rule rekursif dibandingkan dengan
+pencarian pola dan variable-length path, dan kapan masing-masing lebih mudah dipelihara?}
+
+\subsection{Siklus pada jaringan rel (CQ4) \pj{Kamal Zaky Adinata}}
+Segmen rel berlaku dua arah, sehingga Gubeng--Wonokromo--Gubeng membentuk siklus.
+
+\begin{itemize}
+\item \textbf{Prolog} menjawab dengan \emph{backward chaining} dan SLD resolution. Aturan rekursif
+  polos akan memanggil tujuan yang sama terus-menerus. Saat kami coba, query itu tidak selesai
+  sampai batas 100.000 inferensi. Dengan \kd{:- table jarak(\_,\_,min)}, jawaban yang sudah
+  ditemukan disimpan dan tidak dihitung ulang, sehingga 14 stasiun langsung diperoleh.
+\item \textbf{Cypher} berhenti tanpa pengaturan tambahan, sebab satu relasi tidak boleh dipakai dua
+  kali dalam satu lintasan. Sebanyak 1.334 lintasan cocok dengan pola ini. Namun CQ4 hanya meminta
+  jarak terpendek, sehingga \emph{planner} memilih pencarian melebar yang dipangkas. \kd{PROFILE}
+  menunjukkan \kd{VarLengthExpand(Pruning,BFS)} dengan 15 baris saja.
+\end{itemize}
+Perbedaannya adalah siapa yang menangani siklus. Di Prolog, penulis aturan harus tahu bahwa rekursinya
+bisa berputar, lalu menambahkan tabling. Di Cypher, mesin yang mengurusnya. Kemudahan itu ada batasnya:
+bila query membutuhkan setiap lintasan, misalnya untuk menghitung atau menampilkannya, ke-1.334 lintasan
+tetap didaftar, dan jumlahnya dapat tumbuh sangat cepat pada jaringan yang lebih rapat.
+
+\subsection{Pencarian yang membawa waktu (CQ5) \pj{Frenaldy Bestabba Hasugian}}
+CQ4 hanya bertanya ``tersambung atau tidak''. CQ5 menambah syarat: kendaraan berikutnya harus
+berangkat setelah penumpang tiba. Artinya setiap langkah membutuhkan hasil langkah sebelumnya.
+
+\begin{itemize}
+\item \textbf{Prolog} menyimpan jam tiba sebagai argumen aturan. Batas perpindahan juga argumen, jadi
+  aturan yang sama menjawab \kd{N} = 0 (tidak ada rute), 1 (5 pola rute), dan 2 (11 pola rute).
+\item \textbf{Cypher} menuliskan bentuk perjalanan di dalam pola. Query kami memuat satu cabang
+  tanpa pindah dan satu cabang dengan sekali pindah. Batas dua kali memerlukan cabang baru.
+\end{itemize}
+Kami juga mencoba \emph{quantified path pattern}, yaitu pola berulang \kd{(\ldots)\{1,2\}} di Neo4j 5.
+Hasil tercepatnya sama (07.26) dan querynya lebih pendek, tetapi ada tiga batas. Versi ini hanya
+mencakup pindah di halte yang sama, angka \kd{\{1,2\}} tidak bisa diganti parameter, dan syarat waktu
+diperiksa setelah lintasan terbentuk. Jadi Cypher \emph{bisa} mengulang langkah, tetapi Prolog lebih
+leluasa ketika setiap langkah membawa keadaan.
+
+\subsection{Data yang belum tercatat (CQ6 dan CQ8) \pj{Ahsin Khuluqil Karim}}
+Dari tiga jalur transfer, hanya Jalur Lift Gubeng yang status aksesnya tercatat. Kedua model kami
+tanyai dengan negasi yang paling sederhana: ``jalur mana yang tidak aksesibel?''
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{@{}L{4.2cm} c Y@{}}
+\toprule \textbf{Cara bertanya} & \textbf{Jawaban} & \textbf{Penyebab} \\ \midrule
+Prolog: \kd{\textbackslash+ akses(J, ya)} & 2 jalur & Closed world: yang tidak terbukti dianggap salah, sehingga ``belum tercatat'' berubah menjadi ``tidak aksesibel''. \\
+Cypher: \kd{j.akses <> 'ya'} & 0 jalur & Logika tiga nilai: \kd{null <> 'ya'} bernilai \kd{null}, dan \kd{WHERE} membuang baris itu tanpa peringatan. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+Keduanya menyesatkan dengan arah berlawanan: yang satu menolak jalur yang mungkin bisa dilewati, yang
+lain diam tentang jalur yang perlu diperiksa. Karena itu statusnya dibuat tiga nilai di kedua model.
+Prolog memakai \kd{status\_akses/3}; Cypher memakai \kd{coalesce(\ldots, 'belum\_tercatat')}. Gangguan
+aktif selalu diperiksa lebih dulu, sehingga pengecualian mengalahkan nilai biasa.
+
+\subsection{Pemeliharaan \pj{Riyannizaar Dwi Amarullah}}
+Lima perubahan kami bandingkan pada Tabel~\ref{tab:pelihara}. Tiga yang pertama benar-benar dijalankan di kedua model oleh
+\kd{uji.sh}, dan hasilnya tetap sama.
+
+\begin{table}[!htb]\centering\small
+\caption{Yang harus diubah ketika pengetahuan berubah.}\label{tab:pelihara}
+\begin{tabularx}{\textwidth}{@{}Y L{4.4cm} L{5.2cm}@{}}
+\toprule \textbf{Perubahan} & \textbf{SWI-Prolog} & \textbf{Neo4j + Cypher} \\ \midrule
+Jalur Wonokromo ditutup & 1 fakta & 1 node, 2 relasi; query tetap \\
+Kereta baru KA 999 & 3 fakta & 1 node, 4 relasi; query tetap \\
+Kereta lokal ikut integrasi tarif & 1 fakta di kelas & 1 property di kelas; query tetap \\
+Jeda pindah 2 menjadi 5 menit & 1 fakta & angka di 4 query CQ dan 1 query pembanding \\
+Batas perpindahan 1 menjadi 2 & 1 argumen & cabang baru di 4 query \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Perubahan \textbf{data} sama mudahnya. Perubahan \textbf{aturan} lebih murah di Prolog, sebab aturan
+diberi nama dan dipakai ulang: \kd{kandidat/5} ditulis sekali lalu dipakai CQ5, CQ6, CQ8, dan CQ9. Di
+Cypher, blok kandidat sepanjang 30 baris disalin ke keempat query itu. Jeda pindah sebenarnya dapat
+dipindah ke parameter atau property, tetapi penyalinan pola pencarian tetap ada.
+
+% ======================= 5 =======================
+\section{Rekomendasi}
+Untuk domain ini kami memilih \textbf{Prolog sebagai model utama}. Keputusan yang dibutuhkan penumpang
+bergantung pada aturan bertingkat: jadwal, batas perpindahan, pengecualian akses, dan integrasi tarif.
+Aturan itu lebih mudah diubah, dipakai ulang, dan dijelaskan di Prolog.
+
+\textbf{Neo4j lebih unggul} bila salah satu kondisi berikut berlaku:
+\begin{itemize}
+\item pertanyaannya berupa penelusuran jaringan tanpa keadaan yang dibawa, seperti CQ1, CQ3, dan CQ4
+  (CQ4 hanya satu pola, tanpa perlu memikirkan tabling);
+\item data terus bertambah dan diubah banyak orang, sehingga dibutuhkan penyimpanan permanen,
+  constraint keunikan, dan pemuatan ulang yang aman;
+\item pengguna perlu melihat jaringan sebagai gambar untuk menemukan pola yang belum ditanyakan.
+\end{itemize}
+Untuk sistem nyata, keduanya dapat digabung: Neo4j menyimpan jaringan dan jadwal, Prolog mengambil
+fakta yang relevan lalu memutuskan rute dan tarif. Gabungan ini belum kami bangun.
+
+% ======================= 6 =======================
+\section{Keterbatasan dan Perubahan dari Proposal}
+\begin{itemize}
+\item \textbf{Jadwal acuan diganti.} Jadwal Februari 2025 di proposal tidak berlaku lagi sejak GAPEKA
+  2026 mulai 1 Desember 2026. Situs resmi tidak dapat dibuka, jadi jadwal diambil dari dua sumber
+  sekunder yang saling cocok.
+\item \textbf{Jam bus adalah hasil hitungan} (52,5 menit untuk 55 segmen, bus setiap 15 menit). Laju
+  FD03 dan FD11 disamakan dengan FD07.
+\item \textbf{Jalan kaki 5 menit, jeda pindah 2 menit, dan data lift adalah simulasi.} Urutan halte
+  FD03 dan FD11 hanya potongan yang dipakai skenario.
+\item \textbf{Batas dua jam dianggap inklusif}, jadi menit ke-120 masih berlaku. Sumber tidak
+  merincinya.
+\item \textbf{Struktur kode dipecah menjadi empat modul per irisan domain.} Setiap anggota
+  menangani satu irisan di kedua model sesuai Bagian H proposal.
+\item \textbf{CQ9 ditambahkan oleh Ammar dan Fren} untuk menguji perbandingan biaya yang direncanakan di proposal.
+\item \textbf{\kd{DILAYANI\_OLEH} dan \kd{TERJANGKAU\_KE} tidak disimpan}, melainkan diturunkan dari
+  \kd{MELAYANI} dan \kd{SEGMEN\_KE}, supaya tidak ada dua salinan fakta yang bisa berbeda.
+\end{itemize}
+
+% ======================= 7 =======================
+\section{Kontribusi Anggota}
+Pekerjaan dibagi per irisan domain: setiap anggota memegang satu modul di kedua model beserta CQ-nya.
+Tabel~\ref{tab:kontribusi} memuat kontribusi aktual setiap anggota. Buktinya ada di riwayat commit dan
+review \emph{pull request} di repositori.
+% PERIKSA sebelum commit akhir: hapus butir yang tidak benar-benar dikerjakan.
+\begin{table}[!htb]\centering\small
+\caption{Modul, CQ, dan kontribusi aktual setiap anggota.}\label{tab:kontribusi}
+\begin{tabularx}{\textwidth}{@{}L{3.0cm} L{3.7cm} L{1.0cm} Y@{}}
+\toprule \textbf{Anggota} & \textbf{Modul (kedua model)} & \textbf{CQ} & \textbf{Kontribusi aktual} \\ \midrule
+Kamal Zaky Adinata\newline 5025241153 & Topologi dan keterjangkauan: \kd{topologi.pl}, \kd{02\_topologi.cypher} & 1, 4 &
+  Memvalidasi urutan halte dan stasiun dengan sumber; menjalankan CQ1, CQ4, dan pembanding siklus di kedua
+  model; me-review PR modul jadwal; menyunting akhir laporan; slide 1--2. \\
+Frenaldy Bestabba Hasugian\newline 5025241156 & Jadwal, transfer, dan rute: \kd{jadwal.pl}, \kd{03\_jadwal.cypher};
+  file bersama \kd{transit.pl}, \kd{00\_schema.cypher}, \kd{uji.sh} & 2, 5, 9 &
+  Menyiapkan repositori dan file bersama; menelusuri hasil CQ5 dengan tangan; menjalankan CQ2, CQ5, CQ9 dan
+  pengujian otomatis; me-review PR modul aksesibilitas; slide 3 dan 6. \\
+Riyannizaar Dwi Amarullah\newline 5025241121 & Layanan, hierarki, dan tarif: \kd{layanan\_tarif.pl},
+  \kd{01\_layanan\_tarif.cypher} & 3, 7, 9 &
+  Memeriksa hierarki kelas, default dan pengecualian, serta aturan tarif; menjalankan CQ3, CQ7, CQ9 di kedua
+  model; me-review PR modul topologi; merapikan slide; slide 3--4. \\
+Ahsin Khuluqil Karim\newline 5025241063 & Aksesibilitas dan gangguan: \kd{aksesibilitas.pl},
+  \kd{04\_aksesibilitas.cypher}; \kd{sumber.md} & 6, 8 &
+  Mencocokkan fakta dengan sumber di \kd{sumber.md}; menjalankan CQ6, CQ8, dan pembanding negasi di kedua
+  model; me-review PR modul layanan dan tarif; slide 5 dan 7. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Penggunaan AI.} Ide, domain, konsep, competency questions, dan keputusan akhir ditetapkan oleh
+kelompok. AI (Claude) digunakan sebagai alat bantu untuk pencarian data, penulisan kode, dan penyusunan
+dokumen. Kelompok memeriksa hasilnya serta memegang kendali dan tanggung jawab penuh atas seluruh isi.
+
+\textbf{Sumber utama.} (1) detikJatim, 12 November 2025, rute WiraWiri; (2) 168Railway, jadwal GAPEKA 2026;
+(3) Antara dan Kompas, jalur Supas; (4) Kompas TV, jalur Jenggala; (5) Widyarti dan Supriyatno, Jurnal
+Mitrans Unesa 4(1), 2026; (6) Pemkot Surabaya, 2 Agustus 2024, integrasi tarif; (7) Pikiran Rakyat,
+Desember 2026, ramp Suroboyo Bus; (8) materi TM-09 RSBP. Tautan lengkap: \kd{2\_data/sumber.md}.
+\end{document}

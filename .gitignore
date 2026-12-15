@@ -1,0 +1,16 @@
+# Course files: the spreadsheet holds names and student IDs of the whole class
+0_tugas/
+# Internal docs: shared in the member zip, not part of the submission
+panduan-commit.md
+belajar.md
+pembagian.md
+pembagian-paralel.md
+planning.md
+*.zip
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz

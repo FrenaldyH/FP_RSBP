@@ -1,0 +1,31 @@
+== CQ6 (pengecualian) | Penanggung jawab: Ahsin Khuluqil Karim (5025241063)
+hari, rute, tiba, status_kursi_roda, penyebab_gugur
+20261215, "FD11 > FD03", "07.26", "belum_tercatat", NULL
+20261215, "FD07 > Dhoho", "07.58", "belum_tercatat", NULL
+20261215, "FD07 > Penataran", "08.23", "belum_tercatat", NULL
+20261215, "FD07 > Supas", "08.45", "belum_tercatat", NULL
+20261215, "FD07 > Jenggala", "09.15", "belum_tercatat", NULL
+20261216, "FD11 > FD03", "07.26", "belum_tercatat", NULL
+20261216, "FD07 > Dhoho", "07.58", "tidak", "Lift Gubeng Ditutup"
+20261216, "FD07 > Penataran", "08.23", "tidak", "Lift Gubeng Ditutup"
+20261216, "FD07 > Supas", "08.45", "tidak", "Lift Gubeng Ditutup"
+20261216, "FD07 > Jenggala", "09.15", "tidak", "Lift Gubeng Ditutup"
+== CQ8 (informasi tidak lengkap) | Penanggung jawab: Ahsin Khuluqil Karim (5025241063)
+unsur, jenis, dipakai_rute
+"FD03-0615", "Perjalanan", 1
+"FD07-0700", "Perjalanan", 4
+"FD11-0700", "Perjalanan", 1
+"Halte Stasiun Gubeng Baru", "Halte", 4
+"Halte Stasiun Wonokromo", "Halte", 1
+"Jalur Wonokromo", "JalurTransfer", 1
+"KA 437", "Perjalanan", 1
+"KA 455", "Perjalanan", 1
+"KA 477", "Perjalanan", 1
+"KA 499", "Perjalanan", 1
+"Manyar", "Halte", 1
+"Stasiun Surabaya Gubeng", "Stasiun", 4
+"Stasiun Wonokromo", "Stasiun", 4
+"Terminal Bratang", "Halte", 5
+== BEDA CQ8: negasi naif | Penanggung jawab: Ahsin Khuluqil Karim (5025241063)
+cara, dianggap_tidak_aksesibel
+"akses <> 'ya'", 0

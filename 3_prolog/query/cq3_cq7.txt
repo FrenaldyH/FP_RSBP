@@ -1,0 +1,18 @@
+== CQ3 (inferensi) | Penanggung jawab: Riyannizaar Dwi Amarullah (5025241121)
+perjalanan, rute, hierarki_rute
+"FD03-0615", "FD03", "RuteFeeder > RuteAngkutanJalan"
+"FD03-0630", "FD03", "RuteFeeder > RuteAngkutanJalan"
+"FD03-0645", "FD03", "RuteFeeder > RuteAngkutanJalan"
+"FD03-0700", "FD03", "RuteFeeder > RuteAngkutanJalan"
+"FD07-0700", "FD07", "RuteFeeder > RuteAngkutanJalan"
+"FD07-0715", "FD07", "RuteFeeder > RuteAngkutanJalan"
+"FD07-0730", "FD07", "RuteFeeder > RuteAngkutanJalan"
+"FD11-0700", "FD11", "RuteFeeder > RuteAngkutanJalan"
+"FD11-0715", "FD11", "RuteFeeder > RuteAngkutanJalan"
+"FD11-0730", "FD11", "RuteFeeder > RuteAngkutanJalan"
+== CQ7 (inferensi) | Penanggung jawab: Riyannizaar Dwi Amarullah (5025241121)
+lanjut_dengan, menit, kelas_sumber, integrasi
+"Suroboyo Bus", 90, "AngkutanJalan", "ya"
+"Suroboyo Bus", 120, "AngkutanJalan", "ya"
+"Suroboyo Bus", 130, "AngkutanJalan", "tidak"
+"Commuter Line", 90, "Layanan", "tidak"

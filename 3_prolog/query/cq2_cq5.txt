@@ -1,0 +1,27 @@
+== CQ2 (fakta) | Penanggung jawab: Frenaldy Bestabba Hasugian (5025241156)
+perjalanan, berangkat_gubeng, tiba_wonokromo
+"KA 477", "08.38", "08.45"
+"KA 479", "13.15", "13.22"
+"KA 481", "18.51", "18.58"
+== CQ5 (inferensi) | Penanggung jawab: Frenaldy Bestabba Hasugian (5025241156)
+rute, perjalanan, tiba, total_menit, jalan_kaki, tunggu
+"FD11 > FD03", "FD11-0700 > FD03-0615", "07.26", 26, 5, 2
+"FD07 > Dhoho", "FD07-0700 > KA 437", "07.58", 58, 5, 24
+"FD07 > Penataran", "FD07-0700 > KA 455", "08.23", 83, 5, 49
+"FD07 > Supas", "FD07-0700 > KA 477", "08.45", 105, 5, 71
+"FD07 > Jenggala", "FD07-0700 > KA 499", "09.15", 135, 5, 101
+== BEDA CQ5: batas perpindahan sebagai argumen | Penanggung jawab: Frenaldy Bestabba Hasugian (5025241156)
+maks_perpindahan, jumlah_pola, rute_terbaik, tiba
+0, 0, NULL, NULL
+1, 5, "FD11 > FD03", "07.26"
+2, 11, "FD11 > FD03", "07.26"
+== BEDA CQ5: sensitivitas jeda pindah | Penanggung jawab: Frenaldy Bestabba Hasugian (5025241156)
+berangkat, jeda_menit, rute_terbaik, tiba, tiba_lewat_kereta
+"07.00", 2, "FD11 > FD03", "07.26", "07.58"
+"07.00", 5, "FD11 > FD03", "07.41", "07.58"
+"07.00", 10, "FD11 > FD03", "07.41", "07.58"
+"07.00", 15, "FD11 > FD03", "07.41", "07.58"
+"07.15", 2, "FD11 > FD03", "07.41", "07.58"
+"07.15", 5, "FD11 > FD03", "07.56", "07.58"
+"07.15", 10, "FD11 > FD03", "07.56", "07.58"
+"07.15", 15, "FD11 > FD03", "07.56", "07.58"

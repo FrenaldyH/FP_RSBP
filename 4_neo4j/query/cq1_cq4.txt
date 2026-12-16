@@ -1,0 +1,77 @@
+== CQ1 (fakta) | Penanggung jawab: Kamal Zaky Adinata (5025241153)
+urutan, pemberhentian, pindah_ke
+0, "Terminal Bratang", NULL
+1, "Ruko Barata Jaya", NULL
+2, "Pegadaian Bratang Binangun", NULL
+3, "Maybank Bratang Binangun", NULL
+4, "Ngagel Jaya Tengah", NULL
+5, "Ngagel Jaya Utara", NULL
+6, "Kalibokor Selatan", NULL
+7, "Menur", NULL
+8, "Manyar Airdas", NULL
+9, "Manyar Dukuh", NULL
+10, "Manyar Sabrangan", NULL
+11, "Kertajaya", NULL
+12, "Kertajaya Masjid", NULL
+13, "Bank BTPN Kertajaya", NULL
+14, "Flores", NULL
+15, "Biliton 2", NULL
+16, "Biliton 1", NULL
+17, "Sulawesi", NULL
+18, "Sumbawa", NULL
+19, "Raya Gubeng", NULL
+20, "Taman Lansia", NULL
+21, "Ruko Gubeng", NULL
+22, "Banda", NULL
+23, "Halte Stasiun Gubeng Baru", "Stasiun Surabaya Gubeng"
+24, "Sumatera", NULL
+25, "Monkasel", NULL
+26, "Pemuda", NULL
+27, "Yos Sudarso", NULL
+28, "Sedap Malam", NULL
+29, "Jimerto", NULL
+30, "Jaksa Agung Suprapto", NULL
+31, "Monumen Jenderal Sudirman", NULL
+32, "Taman Prestasi", NULL
+33, "Gondosuli", NULL
+34, "Kantor Dinas Pendidikan", NULL
+35, "Genteng Kali", NULL
+36, "Cak Durasim", NULL
+37, "MPP Siola", NULL
+38, "Siola", NULL
+39, "Tunjungan", NULL
+40, "Embong Malang", NULL
+41, "Embong Malang 2", NULL
+42, "Sindoro", NULL
+43, "Blauran", NULL
+44, "Pirngadi", NULL
+45, "SMKN 7", NULL
+46, "Graha Bunda PAUD", NULL
+47, "Gemblongan", NULL
+48, "Alun-Alun Contong", NULL
+49, "Carikan", NULL
+50, "Penghela", NULL
+51, "Museum Dr. Soetomo", NULL
+52, "Koblen", NULL
+53, "SMPN 43", NULL
+54, "Raden Saleh", NULL
+55, "Halte Stasiun Pasar Turi", "Stasiun Surabaya Pasarturi"
+== CQ4 (inferensi) | Penanggung jawab: Kamal Zaky Adinata (5025241153)
+stasiun, jarak_segmen
+"Stasiun Surabaya Kota", 1
+"Stasiun Surabaya Pasarturi", 1
+"Stasiun Wonokromo", 1
+"Stasiun Tandes", 2
+"Stasiun Waru", 2
+"Stasiun Gedangan", 3
+"Stasiun Kandangan", 3
+"Stasiun Indro", 4
+"Stasiun Sidoarjo", 4
+"Stasiun Tanggulangin", 5
+"Stasiun Porong", 6
+"Stasiun Bangil", 7
+"Stasiun Pasuruan", 8
+"Stasiun Probolinggo", 9
+== BEDA CQ4: lintasan yang cocok dengan pola | Penanggung jawab: Kamal Zaky Adinata (5025241153)
+lintasan, simpul_unik, terpanjang
+1334, 15, 28
